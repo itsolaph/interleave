@@ -7,6 +7,7 @@ import { OmegaNightCrew } from "./engine/omega-crew.js";
 import { formatAnsiHandover, generateMorningReports } from "./engine/chronicler.js";
 
 async function main(): Promise<void> {
+  const shiftStartedAt = Date.now();
   const repoRoot = resolve(process.cwd());
   const shiftScale = process.env.SHIFT_SCALE ?? "demo";
   const runSurgeon =
@@ -131,6 +132,18 @@ async function main(): Promise<void> {
         schedulesTested: res.schedulesTested,
         raceSignature: raceSig,
       });
+
+      const doneCount = ledger.listSeedChunks("COMPLETED").length;
+      if (doneCount % 10 === 0 || doneCount === 1) {
+        const elapsedSec = Math.round((Date.now() - shiftStartedAt) / 1000);
+        console.log(
+          `[${new Date().toISOString()}] [interleave:progress] completed=${doneCount}/${chunksPerHandler * ranked.length} handler=${chunk.handler} elapsed=${elapsedSec}s races=${ledger.listRaces().length} duplicated_work=${ledger.getMeta("duplicated_work") ?? "0"}`
+        );
+      }
+      if (doneCount % 50 === 0) {
+        const checkpointGate = await checkCommitQualityGate(ledger, crew.getHeadSha());
+        generateMorningReports(repoRoot, ledger, crew.obituariesPath, checkpointGate, shiftScale);
+      }
 
       if (delayMs > 0) await sleep(delayMs);
     }
