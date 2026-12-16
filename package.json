@@ -1,0 +1,28 @@
+{
+  "name": "interleave",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "shift:demo": "SHIFT_SCALE=demo tsx src/cli.ts",
+    "shift:full": "SHIFT_SCALE=full tsx src/cli.ts",
+    "pull-plug": "bash scripts/pull-plug.sh"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.4.2",
+    "@future-agi/omega-memory": "^1.4.2",
+    "@future-agi/omega-sdk": "^1.4.2",
+    "fast-check": "^3.23.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.0"
+  }
+}

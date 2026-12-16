@@ -1,0 +1,11 @@
+node_modules/
+.omega/
+.tirion/
+dist/
+coverage/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+.env
+tests/repro/
+runs/*.log

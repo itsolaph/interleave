@@ -1,0 +1,10 @@
+{
+  "verified_at": "2026-12-16T22:06:14.112Z",
+  "signal": "SIGKILL (kill -9)",
+  "completed_chunks": 20,
+  "remaining_chunks": 0,
+  "races_captured": 5,
+  "reaped_stale_leases": 1,
+  "duplicated_work": 0,
+  "pass": true
+}
