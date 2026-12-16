@@ -25,6 +25,7 @@ export interface RaceRow {
   readonly status: "DISCOVERED" | "REFUSED_TO_GUESS" | "PATCHED_UNVERIFIED" | "VERIFIED" | "OBITUARY";
   readonly repro_path: string | null;
   readonly receipt_id: string | null;
+  readonly patch_path: string | null;
   readonly updated_at: string;
 }
 
@@ -85,6 +86,7 @@ export class InterleaveLedger {
         status TEXT NOT NULL,
         repro_path TEXT,
         receipt_id TEXT,
+        patch_path TEXT,
         updated_at TEXT NOT NULL
       );
 
@@ -110,6 +112,10 @@ export class InterleaveLedger {
         value TEXT NOT NULL
       );
     `);
+    const raceCols = this.db.prepare("PRAGMA table_info(races)").all() as Array<{ name: string }>;
+    if (!raceCols.some((c) => c.name === "patch_path")) {
+      this.db.exec("ALTER TABLE races ADD COLUMN patch_path TEXT");
+    }
   }
 
   close(): void {
@@ -224,6 +230,28 @@ export class InterleaveLedger {
 
   listRaces(): RaceRow[] {
     return this.db.prepare("SELECT * FROM races ORDER BY handler, signature").all() as unknown as RaceRow[];
+  }
+
+  getRace(signature: string): RaceRow | undefined {
+    return this.db.prepare("SELECT * FROM races WHERE signature = ?").get(signature) as unknown as RaceRow | undefined;
+  }
+
+  updateRaceStatus(
+    signature: string,
+    status: RaceRow["status"],
+    receiptId: string | null = null,
+    patchPath: string | null = null
+  ): void {
+    this.db
+      .prepare(
+        `UPDATE races
+         SET status = ?,
+             receipt_id = COALESCE(?, receipt_id),
+             patch_path = COALESCE(?, patch_path),
+             updated_at = ?
+         WHERE signature = ?`
+      )
+      .run(status, receiptId, patchPath, new Date().toISOString(), signature);
   }
 
   acquireLease(leaseId: string, taskKey: string, worktreePath: string | null = null): void {

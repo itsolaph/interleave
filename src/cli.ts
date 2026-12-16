@@ -4,11 +4,15 @@ import { InterleaveLedger } from "./engine/ledger.js";
 import { exploreSeedChunk, writeDeterministicReproTest, type TargetHandler } from "./engine/weaver.js";
 import { checkCommitQualityGate, rankHandlersWithSonarRadar } from "./engine/sonar-radar.js";
 import { OmegaNightCrew } from "./engine/omega-crew.js";
-import { generateMorningReports } from "./engine/chronicler.js";
+import { formatAnsiHandover, generateMorningReports } from "./engine/chronicler.js";
 
 async function main(): Promise<void> {
   const repoRoot = resolve(process.cwd());
   const shiftScale = process.env.SHIFT_SCALE ?? "demo";
+  const runSurgeon =
+    process.env.RUN_SURGEON === "1" ||
+    (shiftScale === "full" && process.env.RUN_SURGEON !== "0");
+  const unseenCount = Number(process.env.UNSEEN_SCHEDULES ?? "1000");
   const delayMs = Number(process.env.CHUNK_DELAY_MS ?? (shiftScale === "demo" ? "150" : "25"));
   const chunksPerHandler = shiftScale === "full" ? 200 : 4;
   const seedsPerChunk = shiftScale === "full" ? 250 : 40;
@@ -54,7 +58,7 @@ async function main(): Promise<void> {
     // 4. Execute ONLY PENDING chunks; assert duplicated_work === 0 on COMPLETED chunks
     const pending = ledger.listSeedChunks("PENDING");
     console.log(
-      `[interleave:shift] scale=${shiftScale} pending_chunks=${pending.length} completed_already=${ledger.listSeedChunks("COMPLETED").length}`
+      `[interleave:shift] scale=${shiftScale} surgeon=${runSurgeon ? "live" : "off"} pending_chunks=${pending.length} completed_already=${ledger.listSeedChunks("COMPLETED").length}`
     );
 
     for (const chunk of pending) {
@@ -131,13 +135,34 @@ async function main(): Promise<void> {
       if (delayMs > 0) await sleep(delayMs);
     }
 
-    // 5. Commit-SHA-bound SonarQube Quality Gate check + Morning Report
+    // 5. Live Tirion Concurrency Surgeon Loop (Recipe 52 + Recipe 59)
+    if (runSurgeon) {
+      const candidates = ledger
+        .listRaces()
+        .filter((r) => r.status === "DISCOVERED" && !r.policy_ambiguous);
+      console.log(
+        `[interleave:surgeon] Starting headless Tirion surgeon on ${candidates.length} non-ambiguous race(s) (unseen=${unseenCount})`
+      );
+      for (const race of candidates) {
+        console.log(`[interleave:surgeon] -> Patching ${race.handler} (${race.signature})...`);
+        const outcome = await crew.runConcurrencySurgeon(ledger, race, {
+          unseenCount,
+          epochId,
+        });
+        console.log(
+          `[interleave:surgeon] <- ${race.handler}: ${outcome.status} (${(outcome.durationMs / 1000).toFixed(1)}s) ${outcome.detail}`
+        );
+      }
+    }
+
+    // 6. Commit-SHA-bound SonarQube Quality Gate check + Morning Report
     const headSha = crew.getHeadSha();
     const sonarGate = await checkCommitQualityGate(ledger, headSha);
     const report = generateMorningReports(repoRoot, ledger, crew.obituariesPath, sonarGate, shiftScale);
 
+    console.log(formatAnsiHandover(report));
     console.log(
-      `[interleave:done] chunks=${report.totalChunksCompleted} schedules=${report.totalSchedulesTested} races=${report.races.length} duplicated_work=${report.duplicatedWork} sonar=${sonarGate.status}`
+      `[interleave:done] chunks=${report.totalChunksCompleted} schedules=${report.totalSchedulesTested} races=${report.races.length} verified=${report.verifiedCount} patched_awaiting_sonar=${report.patchedUnverifiedCount} refused=${report.refusedCount} duplicated_work=${report.duplicatedWork} sonar=${sonarGate.status}`
     );
   } finally {
     ledger.releaseLease(leaseId);

@@ -78,8 +78,7 @@ async function runSingleSchedule(
     const before = store.snapshot();
     const p1 = debitCreditTransfer(store, "alice", "bob", 60);
     const p2 = debitCreditTransfer(store, "alice", "bob", 60);
-    await s.waitAll();
-    await Promise.all([p1, p2]);
+    await s.waitFor(Promise.all([p1, p2]));
     return { violation: checkTransferInvariants(before, store.snapshot()), events };
   }
 
@@ -92,8 +91,7 @@ async function runSingleSchedule(
     const p1 = reserveInventory(store, "tea", 8, "h1");
     const p2 = releaseInventory(store, "h0");
     const p3 = reserveInventory(store, "tea", 7, "h2");
-    await s.waitAll();
-    await Promise.all([p1, p2, p3]);
+    await s.waitFor(Promise.all([p1, p2, p3]));
     return { violation: checkInventoryInvariants(before, store.snapshot(), "tea"), events };
   }
 
@@ -101,8 +99,7 @@ async function runSingleSchedule(
     const store = new AsyncLedgerStore({ balances: { acct1: 200 } }, yieldHook);
     const p1 = processWebhookEvent(store, "evt_retry_99", "acct1", 50);
     const p2 = processWebhookEvent(store, "evt_retry_99", "acct1", 50);
-    await s.waitAll();
-    await Promise.all([p1, p2]);
+    await s.waitFor(Promise.all([p1, p2]));
     return { violation: checkWebhookInvariants(store.snapshot()), events };
   }
 
@@ -113,8 +110,7 @@ async function runSingleSchedule(
     );
     const p1 = refreshSessionToken(store, "s1", "tok_fresh");
     const p2 = revokeSession(store, "s1");
-    await s.waitAll();
-    const [, revRes] = await Promise.all([p1, p2]);
+    const [, revRes] = await s.waitFor(Promise.all([p1, p2]));
     return { violation: checkSessionInvariants(revRes.ok, store.snapshot(), "s1"), events };
   }
 
@@ -125,8 +121,7 @@ async function runSingleSchedule(
   );
   const p1 = cancelOrder(store, "ord1");
   const p2 = captureOrder(store, "ord1");
-  await s.waitAll();
-  const [c1, c2] = await Promise.all([p1, p2]);
+  const [c1, c2] = await s.waitFor(Promise.all([p1, p2]));
   return { violation: checkOrderPolicyInvariants(c1.ok, c2.ok, store.snapshot(), "ord1"), events };
 }
 

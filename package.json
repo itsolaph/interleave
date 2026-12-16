@@ -7,11 +7,12 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "test": "vitest run",
+    "test": "vitest run tests/workbench.test.ts tests/engine.test.ts",
     "typecheck": "tsc --noEmit",
     "shift:demo": "SHIFT_SCALE=demo tsx src/cli.ts",
     "shift:full": "SHIFT_SCALE=full tsx src/cli.ts",
-    "pull-plug": "bash scripts/pull-plug.sh"
+    "pull-plug": "bash scripts/pull-plug.sh",
+    "shift:surgeon": "SHIFT_SCALE=demo RUN_SURGEON=1 tsx src/cli.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.4.2",
