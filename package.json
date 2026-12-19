@@ -7,12 +7,13 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "test": "vitest run tests/workbench.test.ts tests/engine.test.ts",
+    "test": "vitest run tests/workbench.test.ts tests/engine.test.ts tests/report.test.ts",
     "typecheck": "tsc --noEmit",
     "shift:demo": "SHIFT_SCALE=demo tsx src/cli.ts",
     "shift:full": "SHIFT_SCALE=full tsx src/cli.ts",
     "pull-plug": "bash scripts/pull-plug.sh",
-    "shift:surgeon": "SHIFT_SCALE=demo RUN_SURGEON=1 tsx src/cli.ts"
+    "shift:surgeon": "SHIFT_SCALE=demo RUN_SURGEON=1 tsx src/cli.ts",
+    "test:coverage": "vitest run --coverage --coverage.provider=v8 --coverage.reporter=lcov --coverage.include='src/engine/chronicler-html.ts' --coverage.include='src/workbench/store.ts' tests/workbench.test.ts tests/engine.test.ts tests/report.test.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.4.2",
@@ -22,6 +23,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "@vitest/coverage-v8": "^3.2.7",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vitest": "^3.0.0"

@@ -55,13 +55,18 @@ function parseTraceLanes(trace: string): { seamCount: string; lanes: ParsedLane[
 
 function shortenStep(step: string): string {
   return step
-    .replace("Balance:", ":")
-    .replace("Webhook:", ":")
-    .replace("Session:", ":")
-    .replace("Inventory:", ":")
-    .replace("Hold:", ":")
-    .replace("evt_retry_99", "evt")
-    .slice(0, 14);
+    .replaceAll("balance:", "")
+    .replaceAll("Balance:", "")
+    .replaceAll("webhook:", "")
+    .replaceAll("Webhook:", "")
+    .replaceAll("session:", "")
+    .replaceAll("Session:", "")
+    .replaceAll("inventory:", "")
+    .replaceAll("Inventory:", "")
+    .replaceAll("hold:", "")
+    .replaceAll("Hold:", "")
+    .replaceAll("evt_retry_99", "evt99")
+    .slice(0, 9);
 }
 
 function renderBlueprintCard(r: RaceRow, statusLabel: string): string {
@@ -205,7 +210,7 @@ export function renderMorningReportHtml(data: MorningReportData, heroImgSrc = "a
     .crosshair { color: var(--ink-muted); font-weight: 600; }
     .status-pass { color: var(--pass); font-weight: 600; }
     .status-danger { color: var(--danger); font-weight: 600; }
-    .mono-val { font-family: var(--font-mono); font-size: 12px; }
+    .mono-val { font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
     .hero-band { position: relative; background: var(--bg-obsidian); color: var(--ink-inverse); border-bottom: 1px solid var(--rule-strong); overflow: hidden; }
     .hero-nav-row { position: relative; z-index: 3; padding-top: 16px; padding-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .brand-plate { display: inline-flex; align-items: center; gap: 12px; background: var(--bg-white); color: var(--ink); border: 1px solid var(--rule-strong); padding: 8px 16px; font-size: 13px; font-weight: 600; }
@@ -242,17 +247,17 @@ export function renderMorningReportHtml(data: MorningReportData, heroImgSrc = "a
     .band-header h2 { margin: 0; font-size: clamp(34px, 4.8vw, 56px); font-weight: 400; line-height: 1.05; letter-spacing: -0.03em; }
     .band-stamp { display: inline-block; border: 1px solid var(--rule-strong); padding: 8px 16px; font-size: 13px; font-weight: 500; }
     .blueprint-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
-    .bp-frame { background: var(--bg-plate); border: 1px dashed var(--rule-strong); display: flex; flex-direction: column; justify-content: space-between; }
+    .bp-frame { overflow: hidden; background: var(--bg-plate); border: 1px dashed var(--rule-strong); display: flex; flex-direction: column; justify-content: space-between; }
     .bp-ruler { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 16px; border-bottom: 1px dashed var(--rule-muted); font-size: 12px; color: var(--ink-muted); }
     .bp-ruler strong { color: var(--pass); font-weight: 600; }
     .seam-diagram { position: relative; padding: 16px; background: var(--bg-white); border-bottom: 1px dashed var(--rule-muted); }
     .seam-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--ink-muted); margin-bottom: 12px; }
-    .seam-delta { font-family: var(--font-mono); font-size: 11px; color: var(--accent); font-weight: 600; }
+    .seam-delta { font-family: var(--font-mono); font-size: 10px; color: var(--accent); font-weight: 600; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .lane { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 8px; margin-bottom: 8px; }
     .lane:last-child { margin-bottom: 0; }
     .lane-label { font-size: 11px; font-weight: 600; color: var(--ink); }
-    .lane-track { position: relative; height: 24px; border-top: 1px solid var(--rule-light); border-bottom: 1px solid var(--rule-light); display: flex; align-items: center; justify-content: space-between; padding-left: 4px; padding-right: 4px; gap: 4px; }
-    .seam-step { font-family: var(--font-mono); font-size: 9px; line-height: 1; padding: 4px; background: var(--bg-neutral); border: 1px solid var(--rule-muted); color: var(--ink); white-space: nowrap; }
+    .lane-track { position: relative; min-width: 0; height: 24px; border-top: 1px solid var(--rule-light); border-bottom: 1px solid var(--rule-light); display: flex; align-items: center; justify-content: space-between; padding-left: 4px; padding-right: 4px; gap: 3px; overflow: hidden; }
+    .seam-step { font-family: var(--font-mono); font-size: 9px; line-height: 1; padding: 4px 5px; background: var(--bg-neutral); border: 1px solid var(--rule-muted); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 78px; }
     .seam-step.clash { background: var(--accent); border-color: var(--accent); color: var(--ink-inverse); font-weight: 600; }
     .bp-body { padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
     .bp-title { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }

@@ -36,7 +36,7 @@
     .crosshair { color: var(--ink-muted); font-weight: 600; }
     .status-pass { color: var(--pass); font-weight: 600; }
     .status-danger { color: var(--danger); font-weight: 600; }
-    .mono-val { font-family: var(--font-mono); font-size: 12px; }
+    .mono-val { font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
     .hero-band { position: relative; background: var(--bg-obsidian); color: var(--ink-inverse); border-bottom: 1px solid var(--rule-strong); overflow: hidden; }
     .hero-nav-row { position: relative; z-index: 3; padding-top: 16px; padding-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .brand-plate { display: inline-flex; align-items: center; gap: 12px; background: var(--bg-white); color: var(--ink); border: 1px solid var(--rule-strong); padding: 8px 16px; font-size: 13px; font-weight: 600; }
@@ -73,17 +73,17 @@
     .band-header h2 { margin: 0; font-size: clamp(34px, 4.8vw, 56px); font-weight: 400; line-height: 1.05; letter-spacing: -0.03em; }
     .band-stamp { display: inline-block; border: 1px solid var(--rule-strong); padding: 8px 16px; font-size: 13px; font-weight: 500; }
     .blueprint-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
-    .bp-frame { background: var(--bg-plate); border: 1px dashed var(--rule-strong); display: flex; flex-direction: column; justify-content: space-between; }
+    .bp-frame { overflow: hidden; background: var(--bg-plate); border: 1px dashed var(--rule-strong); display: flex; flex-direction: column; justify-content: space-between; }
     .bp-ruler { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 16px; border-bottom: 1px dashed var(--rule-muted); font-size: 12px; color: var(--ink-muted); }
     .bp-ruler strong { color: var(--pass); font-weight: 600; }
     .seam-diagram { position: relative; padding: 16px; background: var(--bg-white); border-bottom: 1px dashed var(--rule-muted); }
     .seam-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--ink-muted); margin-bottom: 12px; }
-    .seam-delta { font-family: var(--font-mono); font-size: 11px; color: var(--accent); font-weight: 600; }
+    .seam-delta { font-family: var(--font-mono); font-size: 10px; color: var(--accent); font-weight: 600; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .lane { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 8px; margin-bottom: 8px; }
     .lane:last-child { margin-bottom: 0; }
     .lane-label { font-size: 11px; font-weight: 600; color: var(--ink); }
-    .lane-track { position: relative; height: 24px; border-top: 1px solid var(--rule-light); border-bottom: 1px solid var(--rule-light); display: flex; align-items: center; justify-content: space-between; padding-left: 4px; padding-right: 4px; gap: 4px; }
-    .seam-step { font-family: var(--font-mono); font-size: 9px; line-height: 1; padding: 4px; background: var(--bg-neutral); border: 1px solid var(--rule-muted); color: var(--ink); white-space: nowrap; }
+    .lane-track { position: relative; min-width: 0; height: 24px; border-top: 1px solid var(--rule-light); border-bottom: 1px solid var(--rule-light); display: flex; align-items: center; justify-content: space-between; padding-left: 4px; padding-right: 4px; gap: 3px; overflow: hidden; }
+    .seam-step { font-family: var(--font-mono); font-size: 9px; line-height: 1; padding: 4px 5px; background: var(--bg-neutral); border: 1px solid var(--rule-muted); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 78px; }
     .seam-step.clash { background: var(--accent); border-color: var(--accent); color: var(--ink-inverse); font-weight: 600; }
     .bp-body { padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
     .bp-title { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
@@ -218,7 +218,7 @@
         <span>Interleaving seams</span>
         <span class="seam-delta">balance_conservation</span>
       </div>
-      <div class="lane"><span class="lane-label">Task A</span><div class="lane-track"><span class="seam-step">balance:alice</span><span class="seam-step">balance:bob</span><span class="seam-step clash">balance:bob</span></div></div><div class="lane"><span class="lane-label">Task B</span><div class="lane-track"><span class="seam-step">balance:alice</span><span class="seam-step clash">balance:alice</span><span class="seam-step clash">balance:bob</span></div></div>
+      <div class="lane"><span class="lane-label">Task A</span><div class="lane-track"><span class="seam-step">alice</span><span class="seam-step">bob</span><span class="seam-step clash">bob</span></div></div><div class="lane"><span class="lane-label">Task B</span><div class="lane-track"><span class="seam-step">alice</span><span class="seam-step clash">alice</span><span class="seam-step clash">bob</span></div></div>
     </div>
     <div class="bp-body">
       <div>
@@ -253,7 +253,7 @@
         <span>Interleaving seams</span>
         <span class="seam-delta">idempotent_webhook_charge</span>
       </div>
-      <div class="lane"><span class="lane-label">Task A</span><div class="lane-track"><span class="seam-step">webhook:evt</span><span class="seam-step">webhook:evt</span><span class="seam-step clash">balance:acct1</span></div></div><div class="lane"><span class="lane-label">Task B</span><div class="lane-track"><span class="seam-step">balance:acct1</span><span class="seam-step clash">balance:acct1</span><span class="seam-step clash">balance:acct1</span></div></div>
+      <div class="lane"><span class="lane-label">Task A</span><div class="lane-track"><span class="seam-step">evt99</span><span class="seam-step">evt99</span><span class="seam-step clash">acct1</span></div></div><div class="lane"><span class="lane-label">Task B</span><div class="lane-track"><span class="seam-step">acct1</span><span class="seam-step clash">acct1</span><span class="seam-step clash">acct1</span></div></div>
     </div>
     <div class="bp-body">
       <div>
@@ -288,7 +288,7 @@
         <span>Interleaving seams</span>
         <span class="seam-delta">revocation_irreversible</span>
       </div>
-      <div class="lane"><span class="lane-label">Task A</span><div class="lane-track"><span class="seam-step">session:s1</span><span class="seam-step clash">session:s1</span></div></div><div class="lane"><span class="lane-label">Task B</span><div class="lane-track"><span class="seam-step">session:s1</span><span class="seam-step clash">session:s1</span></div></div>
+      <div class="lane"><span class="lane-label">Task A</span><div class="lane-track"><span class="seam-step">s1</span><span class="seam-step clash">s1</span></div></div><div class="lane"><span class="lane-label">Task B</span><div class="lane-track"><span class="seam-step">s1</span><span class="seam-step clash">s1</span></div></div>
     </div>
     <div class="bp-body">
       <div>
@@ -323,7 +323,7 @@
         <span>Interleaving seams</span>
         <span class="seam-delta">inventory_conservation</span>
       </div>
-      <div class="lane"><span class="lane-label">Task A</span><div class="lane-track"><span class="seam-step">hold:h0</span><span class="seam-step">hold:h2</span><span class="seam-step clash">inventory:tea</span></div></div><div class="lane"><span class="lane-label">Task B</span><div class="lane-track"><span class="seam-step">hold:h1</span><span class="seam-step clash">inventory:tea</span><span class="seam-step clash">inventory:tea</span></div></div>
+      <div class="lane"><span class="lane-label">Task A</span><div class="lane-track"><span class="seam-step">h0</span><span class="seam-step">h2</span><span class="seam-step clash">tea</span></div></div><div class="lane"><span class="lane-label">Task B</span><div class="lane-track"><span class="seam-step">h1</span><span class="seam-step clash">tea</span><span class="seam-step clash">tea</span></div></div>
     </div>
     <div class="bp-body">
       <div>
@@ -357,7 +357,7 @@
           <p class="edge-sub">Zero ports, zero Docker, single-PGID isolation on built-in <code>node:sqlite</code> WAL. Every claim links to a persisted receipt and commit-bound SonarQube Cloud gate.</p>
         </div>
         <div class="spec-list">
-          <div class="spec-row"><div class="spec-col-k">SonarQube Cloud</div><div class="spec-col-v pass">PASS (4e3db385)</div><div class="spec-col-d">Resumed persisted ceTaskId=sonar-live-4e3db385 for 4e3db385 (PASS); 3 SonarQube Cloud issues resolved.</div></div>
+          <div class="spec-row"><div class="spec-col-k">SonarQube Cloud</div><div class="spec-col-v pass">PASS (4e3db385)</div><div class="spec-col-d">Resumed persisted ceTaskId=sonar-live-4e3db385 for 4e3db385 (PASS); 0 open SonarQube Cloud issues.</div></div>
           <div class="spec-row"><div class="spec-col-k">Crash recovery</div><div class="spec-col-v">0 duplicated</div><div class="spec-col-d">SQLite WAL Boot Reaper reaped 1 stale lease(s) and pruned orphaned git worktrees after real <code>SIGKILL</code>.</div></div>
           <div class="spec-row"><div class="spec-col-k">Verification bar</div><div class="spec-col-v">1,000 schedules</div><div class="spec-col-d">Every headless Sonar Tirion patch survives 1,000 unseen <code>fast-check</code> schedules plus deadlock watchdog.</div></div>
           <div class="spec-row"><div class="spec-col-k">Coverage explored</div><div class="spec-col-v">2,894 (1000 chunks)</div><div class="spec-col-d">Deterministic <code>fc.scheduler</code> runs across stateful async workbench handlers (scale: <code>full</code>).</div></div>
