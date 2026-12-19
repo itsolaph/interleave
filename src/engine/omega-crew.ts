@@ -573,9 +573,10 @@ export class OmegaNightCrew {
 
   getHeadSha(): string {
     try {
-      return execFileSync("git", ["rev-parse", "HEAD"], {
+      return execFileSync("/usr/bin/git", ["rev-parse", "HEAD"], {
         cwd: this.repoRoot,
         encoding: "utf8",
+        env: { ...process.env, PATH: "/usr/bin:/bin" },
       }).trim();
     } catch {
       return "0000000000000000000000000000000000000000";

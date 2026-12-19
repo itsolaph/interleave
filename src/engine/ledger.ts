@@ -315,7 +315,7 @@ export class InterleaveLedger {
 
     if (reapedLeases > 0) {
       try {
-        execFileSync("git", ["worktree", "prune"], { cwd: repoRoot, stdio: "ignore" });
+        execFileSync("/usr/bin/git", ["worktree", "prune"], { cwd: repoRoot, stdio: "ignore", env: { ...process.env, PATH: "/usr/bin:/bin" } });
       } catch {
         // non-fatal if not in worktree state
       }

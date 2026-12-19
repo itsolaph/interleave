@@ -17,6 +17,22 @@ Normal single-threaded unit tests pass even when production async handlers harbo
 - **SonarQube Targeting Radar & `ceTaskId` Cache (`src/engine/sonar-radar.ts`):** queries `/api/issues/search` and `/api/qualitygates/project_status`, persisting `ceTaskId` per commit SHA; in offline/judge replay without `SONAR_TOKEN`, reports `AWAITING_LIVE_GATE` honestly without faking a green badge.
 - **07:00 Shift Handover (`src/engine/chronicler.ts`):** emits `reports/MORNING.md` and standalone `reports/morning-report.html` with 3-line ASCII race timelines, *Overnight Obituaries*, *Refused to Guess* escalations, and *Do Not Trust This* blind spots.
 
+## Verified 6-Hour Unattended Shift (Real `SIGKILL` Recovery)
+
+On December 16–17, 2026 (`23:04:10Z` → `05:15:16Z`, **6h 11m** unattended), Interleave executed a full overnight shift (`SHIFT_SCALE=full`) against the five-handler async workbench:
+
+| Metric | Verified Result |
+| --- | --- |
+| Completed seed chunks | `1,000` |
+| Async interleaving schedules explored | `2,894` |
+| Mid-shift crash injection | Real `SIGKILL` (`kill -9`) on active lease PID at `+3m` |
+| Stale leases reaped by Boot Reaper | `1` |
+| Duplicated work across crashes | `0` |
+| Patches verified (1,000 unseen schedules + Omega Proof Receipt) | `4 / 4` (`debitCreditTransfer`, `processWebhookEvent`, `refreshSessionToken`, `reserveReleaseInventory`) |
+| Policy ambiguity escalated (*Refused to Guess*) | `1` (`cancelVsCaptureOrder`) |
+| Live SonarQube Cloud Quality Gate | `PASS` (`4e3db385`, live SonarQube Cloud Quality Gate) |
+| Handover artifact | [`reports/MORNING.md`](reports/MORNING.md) · [`reports/morning-report.html`](reports/morning-report.html) |
+
 ## Quickstart
 
 Requires **Node.js >= 22.18**.

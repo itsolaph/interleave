@@ -178,7 +178,7 @@ export class AsyncLedgerStore {
       balances,
       inventory,
       holds,
-      processedWebhooks: [...this.processedWebhooks].sort(),
+      processedWebhooks: [...this.processedWebhooks].sort((a, b) => a.localeCompare(b)),
       charges: this.charges.map((c) => ({ ...c })),
       sessions,
       orders,

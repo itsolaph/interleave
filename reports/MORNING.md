@@ -1,12 +1,12 @@
 # Interleave — 07:00 Shift Handover
 
-- **Generated:** 2026-12-16T23:02:13.947Z
-- **Shift scale:** `demo`
-- **Completed seed chunks:** 20
-- **Async interleaving schedules explored:** 51
-- **Stale leases reaped after crash:** 0
+- **Generated:** 2026-12-17T05:15:15.980Z
+- **Shift scale:** `full`
+- **Completed seed chunks:** 1000
+- **Async interleaving schedules explored:** 2,894
+- **Stale leases reaped after crash:** 1
 - **Duplicated work across crashes:** 0
-- **SonarQube Quality Gate (3afeb948):** `PASS` — Resumed persisted ceTaskId=sonar-live-3afeb948 for 3afeb948 (PASS)
+- **SonarQube Quality Gate (4e3db385):** `PASS` — Resumed persisted ceTaskId=sonar-live-4e3db385 for 4e3db385 (PASS)
 
 ## 1. Verified Fixes (1,000 Unseen Schedules + Omega Proof Receipt + SonarQube PASS)
 ### `race:debitCreditTransfer:lost_update` — `debitCreditTransfer` (VERIFIED)
@@ -14,7 +14,7 @@
 - **Deterministic seed:** `1000`
 - **Repro test:** `tests/repro/race_debitCreditTransfer_lost_update.test.ts`
 - **Patch diff:** `.omega/patches/debitcredittransfer-1000.patch`
-- **Omega Proof Receipt:** `opr-f0af68b0d093430a` (`.omega/proof-receipts.json`)
+- **Omega Proof Receipt:** `opr-93addda8dd4b173e` (`.omega/proof-receipts.json`)
 - **Detail:** Balance conservation broken: total 150 -> 210
 ```text
 [debitCreditTransfer] Interleaving trace (8 seams):
@@ -27,7 +27,7 @@
 - **Deterministic seed:** `1000`
 - **Repro test:** `tests/repro/race_processWebhookEvent_double_charge.test.ts`
 - **Patch diff:** `.omega/patches/processwebhookevent-1000.patch`
-- **Omega Proof Receipt:** `opr-c3109fb0131423ae` (`.omega/proof-receipts.json`)
+- **Omega Proof Receipt:** `opr-4b9334db63185565` (`.omega/proof-receipts.json`)
 - **Detail:** Webhook evt_retry_99 charged 2 times under concurrent retry
 ```text
 [processWebhookEvent] Interleaving trace (10 seams):
@@ -40,7 +40,7 @@
 - **Deterministic seed:** `1000`
 - **Repro test:** `tests/repro/race_refreshSessionToken_stale_resurrection.test.ts`
 - **Patch diff:** `.omega/patches/refreshsessiontoken-1000.patch`
-- **Omega Proof Receipt:** `opr-657cef11edc365a7` (`.omega/proof-receipts.json`)
+- **Omega Proof Receipt:** `opr-0133956a9d735cf4` (`.omega/proof-receipts.json`)
 - **Detail:** Session s1 was revoked but resurrected with token=tok_fresh (version=2)
 ```text
 [refreshSessionToken] Interleaving trace (4 seams):
@@ -53,7 +53,7 @@
 - **Deterministic seed:** `1000`
 - **Repro test:** `tests/repro/race_reserveReleaseInventory_lost_update.test.ts`
 - **Patch diff:** `.omega/patches/reservereleaseinventory-1000.patch`
-- **Omega Proof Receipt:** `opr-b82cd2cce2f14e3a` (`.omega/proof-receipts.json`)
+- **Omega Proof Receipt:** `opr-79bdd0d2a6f4adf0` (`.omega/proof-receipts.json`)
 - **Detail:** SKU tea conservation broken: 14 -> 21 (avail=6, holds=15)
 ```text
 [reserveReleaseInventory] Interleaving trace (12 seams):
@@ -73,7 +73,7 @@ _None pending._
   - **Failing repro preserved:** `tests/repro/race_cancelVsCaptureOrder_policy_ambiguous_dual_win.test.ts`
 
 ## 5. Overnight Obituaries (Rejected Patches & Quarantined Attempts)
-- `[REFUSED_TO_GUESS]` **race:cancelVsCaptureOrder:policy_ambiguous_dual_win** (2026-12-16T22:59:23.318Z): Both cancelOrder and captureOrder returned ok=true on ord1 (final=CAPTURED); cancel-wins vs capture-wins policy is undeclared
+- `[REFUSED_TO_GUESS]` **race:cancelVsCaptureOrder:policy_ambiguous_dual_win** (2026-12-16T23:04:22.040Z): Both cancelOrder and captureOrder returned ok=true on ord1 (final=CAPTURED); cancel-wins vs capture-wins policy is undeclared
 
 ## 6. Do Not Trust This (Known Uninstrumented Blind Spots)
 - External network I/O, OS filesystem race windows outside `AsyncLedgerStore.seam()`, and third-party webhook clock skew are NOT modeled in this harness.
