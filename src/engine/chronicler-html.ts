@@ -15,20 +15,39 @@ interface ParsedLane {
   steps: string[];
 }
 
+function stripVerbPrefix(step: string): string {
+  for (let i = 1; i < step.length; i += 1) {
+    const code = step.charCodeAt(i);
+    if (code >= 65 && code <= 90) {
+      const prefix = step.slice(0, i);
+      if (/^[a-z]+$/.test(prefix)) {
+        return step[i].toLowerCase() + step.slice(i + 1);
+      }
+      return step;
+    }
+  }
+  return step;
+}
+
 function parseTraceLanes(trace: string): { seamCount: string; lanes: ParsedLane[] } {
-  const seamMatch = /\((\d+)\s+seams?\)/i.exec(trace);
+  const seamMatch = /\((\d+) seams?\)/i.exec(trace);
   const seamCount = seamMatch ? `${seamMatch[1]} seams` : "async trace";
   const lanes: ParsedLane[] = [];
-  for (const rawLine of trace.split(/\r?\n/)) {
-    const m = /^\s*(Task\s+[A-Z0-9]+):\s*(.+)$/i.exec(rawLine);
-    if (!m) continue;
-    const steps = m[2]
-      .split(/\s*->\s*/)
-      .map((s) => s.trim().replace(/^[a-z]+([A-Z])/, (_, c: string) => c.toLowerCase()))
+  for (const rawLine of trace.split("\n")) {
+    const line = rawLine.trim();
+    if (!line.startsWith("Task ")) continue;
+    const colonIdx = line.indexOf(":");
+    if (colonIdx <= 5) continue;
+    const label = line.slice(0, colonIdx).trim();
+    const rest = line.slice(colonIdx + 1).trim();
+    if (!rest) continue;
+    const steps = rest
+      .split("->")
+      .map((s) => stripVerbPrefix(s.trim()))
       .filter(Boolean)
       .slice(0, 3);
     if (steps.length > 0) {
-      lanes.push({ label: m[1], steps });
+      lanes.push({ label, steps });
     }
   }
   return { seamCount, lanes };
